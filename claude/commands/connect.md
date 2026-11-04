@@ -4,7 +4,7 @@ description: Sign in to your Arcade Boss account so the arcade MCP server works 
 ---
 
 Get the user signed in to their Arcade Boss account. The plugin's MCP server
-is `https://arcadeboss.io/mcp`, and it signs in with OAuth: nothing to paste,
+is `https://arcadeboss.com/mcp`, and it signs in with OAuth: nothing to paste,
 no key to store, no restart.
 
 Arguments the user may have passed: $ARGUMENTS (an older Connect sheet copied
@@ -33,7 +33,7 @@ Arguments the user may have passed: $ARGUMENTS (an older Connect sheet copied
    key-authenticated server beside the plugin's:
 
    ```bash
-   claude mcp add --transport http arcade-key https://arcadeboss.io/mcp --header "Authorization: Bearer <key>"
+   claude mcp add --transport http arcade-key https://arcadeboss.com/mcp --header "Authorization: Bearer <key>"
    ```
 
    The key is a password: never echo it back in full, never write it anywhere

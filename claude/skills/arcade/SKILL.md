@@ -173,8 +173,8 @@ asked, or the design can't fit a tall screen) declare
 `orientation: "landscape"`. Orientation can change on a revision too —
 pass `orientation` to `publish_game` ONLY when the player
 asked for the change, rework every screen for it, and tell them it changed;
-otherwise omit it and the version keeps the project's. A three.js game declares `render: "3d"` (2D
-canvas is the default and needs none). ⚠️ A multiplayer MATCH can only be exercised
+otherwise omit it and the version keeps the project's. Every new game is 3D by default: declare `render: "3d"` (three.js)
+unless the player asked for a 2D game, and only then `render: "2d"` (canvas). ⚠️ A multiplayer MATCH can only be exercised
 remotely — `verify_game`'s harness plays the shell's role — so local
 playtesting of a multiplayer game covers everything except the match
 itself, per Playtesting below.
@@ -200,8 +200,8 @@ whose contract carries the rules), then the same to `verify_game` and
 `publish_game` — no new project needed, and the high scores, matches and
 history stay. The avatar must then move exactly like the game's own hero.
 To SEE a real avatar in your own local playtest, never build a stand-in
-body: fetch the sample `https://arcadeboss.io/api/avatar-sample/lit` (or
-`/unlit`; your connected arcade's origin if it isn't arcadeboss.io) — a
+body: fetch the sample `https://arcadeboss.com/api/avatar-sample/lit` (or
+`/unlit`; your connected arcade's origin if it isn't arcadeboss.com) — a
 real export, `{rig, headTop, height, radius, model}` — and post it into
 your page as the shell would: `{ type: "avatar", id: "me", name: "ACE",
 ...sample }`. `verify_game` and `look_game` send the same body.
@@ -212,7 +212,7 @@ Code offers one while a server is signed out), call it and give the user the
 sign-in link it returns — they sign in and press Allow, and the tools appear.
 Otherwise ask them to sign in from this app: Claude Code's `/mcp` → arcade →
 Authenticate; in Codex, installing the plugin signs in (or `codex mcp add
-arcade --url "https://arcadeboss.io/mcp?via=codex"`). The arcade's 🗃 Builds →
+arcade --url "https://arcadeboss.com/mcp?via=codex"`). The arcade's 🗃 Builds →
 🔌 Connect walks them through it. Don't build "for later"; the
 whole point is the game landing in their arcade.
 
@@ -340,6 +340,41 @@ What the demo must do — the arcade's own brief:
 >
 > Keep it small — a few dozen lines next to your game loop.
 
+## Borrowing from another game
+
+When the player wants something from ANOTHER player's game in theirs ("the
+drift from Night Courier", "use the coin sound from this one" with a link):
+
+1. **Read the game itself — never guess from its title.** `get_game_source`
+   with that game's `slug` and `gameId`: a play link
+   (`play.html?arcade=<slug>&game=<gameId>`) carries both, so ask the player
+   for the link when all you have is a name. Only SHIPPED games can be read —
+   never a draft, the maker's chat or anyone's saves — and the answer is
+   read-only and pinned to one `version` (pass it again to read the same
+   files). Its `parts` list names the borrowable pieces in player words, with
+   `where` pointing at the code. Read the code that does the thing.
+2. **COPY art, sounds and levels byte for byte — never retype them.** A sound
+   is its `window.SOUNDS` entry: paste the entry's text exactly as written
+   (rename the key if yours collides) and play it through your one `sfx()`
+   helper — a game with no `SOUNDS`/`sfx()` yet adds both, the helper
+   exactly as House rules give it. An `ASSETS` entry or a level comes over
+   the same way. A binary file (a sprite, a sound file) is listed with its
+   `url`: download it raw (`curl -sfo sprites/car.png "<url>"`) and stage it
+   with your game at its path — never decode, redraw or retype it. (No shell,
+   as in ChatGPT? A binary can't come over: copy the text entries, and tell
+   the player the picture stayed behind.)
+3. **ADAPT mechanics — never paste them.** Rebuild the idea in YOUR game's own
+   names, loop, input and style, and re-tune every number for your game
+   (`TUNING`); never paste its globals or its update loop.
+4. **Credit it.** Pass every game you used in `publish_game`'s
+   `references`: `{ slug, gameId, version, part?, how: "copy" | "adapt" }`,
+   at most 3 games, `version` the one you read. The maker is credited when
+   the player ships that version in the arcade; a reference that can't be
+   borrowed refuses the publish, so read it first.
+5. **No code where a player reads.** The changelog, the game's own text and
+   what you tell the player say "the drift physics from Night Courier" —
+   never `TUNING.grip`, a file name or a function name.
+
 ## House rules
 
 <!-- GENERATED from gameRequirements() in server/agent.js by
@@ -446,7 +481,55 @@ Game requirements (strict):
   - There is no fallback and nothing else draws one: leave it out and your game stands on the arcade floor with a blank screen and sits in the store with no art. It is a handful of lines and it is the first thing anyone sees of your game — write it.
 - COVER BRIEF (one sentence of scene direction — the studio may commission a painted version of your key art, and this is what the artist paints from): declare `window.COVER_BRIEF = "..."` at top level, next to COVER — one vivid sentence describing the cover PICTURE: the subject mid-action, the setting, and the EXACT colours the game actually uses (e.g. "a glossy white ball rolls along a red-and-white striped ribbon road twisting through a near-black void, passing translucent glass checkpoint gates"). The artist has never seen your game and gets only this sentence plus your ASSETS sprites — so describe the WORLD and its palette, which are exactly what the ASSETS entries don't carry.
   - No title and no mention of text or logos (the arcade adds those), no HUD. A plain static double-quoted string: no template literals, no reads of game state.
-- Sound is optional; if you add it, synthesize it with the Web Audio API (oscillators, noise, envelopes), create the AudioContext only after the first user gesture, and keep volumes low. NEVER embed base64 data-URI audio or images — they bloat the file and come out corrupted.
+- SOUND REGISTRY (strict when the game makes any sound — the studio lists, previews and lets players reuse your sounds through it): sound is optional, but every sound effect the game plays is a NAMED ENTRY in a global SOUNDS object at top level, next to ASSETS — `window.SOUNDS = { ... }` or `var SOUNDS = { ... }`, NEVER const/let — and the game plays every one of them through the ONE sfx() helper below, never with oscillator code of its own. Short descriptive camelCase names (jump, coinPickup, bigExplosion).
+  ```
+  window.SOUNDS = {
+    jump:      { synth: [{ wave: "square", freq: 330, to: 660, dur: 0.12, vol: 0.06 }] },
+    coin:      { synth: [{ wave: "square", freq: 988, dur: 0.06, vol: 0.05 }, { wave: "square", freq: 1319, at: 0.06, dur: 0.14, vol: 0.05 }] },
+    explosion: { synth: [{ wave: "noise", dur: 0.4, vol: 0.12, cutoff: 900 }, { wave: "sine", freq: 120, to: 40, dur: 0.45, vol: 0.14 }] },
+  };
+  // at the moment it happens — a variation is an option, never a second recipe:
+  sfx("jump"); sfx("coin", { pitch: Math.pow(2, combo / 12) }); sfx("explosion", { vol: 0.5 });
+  ```
+  - AN ENTRY IS PLAIN DATA, never a function: `{ synth: [layer, ...] }` with up to 8 layers, each `{ wave, freq, to?, at?, dur, vol, cutoff? }` — wave "sine" | "square" | "triangle" | "sawtooth" | "noise"; freq in Hz (not for noise); to = the Hz it glides to over dur; at = seconds after the trigger it starts (stack layers with it for chords, arpeggios, a thud under a crack); dur in seconds; vol = peak loudness, keep it 0.02–0.2; cutoff = a low-pass in Hz (muffles noise into a rumble). Every value a plain literal — no expressions, no reads of game state. A sound entry must mean the same thing pasted into any game, which is why it can't be code.
+  - Write this helper ONCE, exactly as it is, and play every sound through it:
+  ```
+  var SFX = { ctx: null, bufs: {} };
+  function sfx(name, opts) {
+    var e = SOUNDS[name]; if (!e) return;
+    var a = SFX.ctx || (SFX.ctx = new (window.AudioContext || window.webkitAudioContext)());
+    if (a.state === "suspended") a.resume();
+    var p = (opts && opts.pitch) || 1, v = opts && opts.vol != null ? opts.vol : 1, t0 = a.currentTime;
+    if (e.file) {
+      var go = function (b) { var s = a.createBufferSource(), g = a.createGain(); s.buffer = b; s.playbackRate.value = p; g.gain.value = (e.vol == null ? 1 : e.vol) * v; s.connect(g); g.connect(a.destination); s.start(); };
+      if (SFX.bufs[e.file]) return go(SFX.bufs[e.file]);
+      fetch(e.file).then(function (r) { return r.arrayBuffer(); }).then(function (b) { return a.decodeAudioData(b); }).then(function (b) { SFX.bufs[e.file] = b; go(b); });
+      return;
+    }
+    (e.synth || []).forEach(function (l) {
+      var s = t0 + (l.at || 0), d = l.dur, g = a.createGain(), src, out;
+      if (l.wave === "noise") {
+        var n = Math.max(1, Math.floor(a.sampleRate * d)), buf = a.createBuffer(1, n, a.sampleRate), ch = buf.getChannelData(0);
+        for (var i = 0; i < n; i++) ch[i] = Math.random() * 2 - 1;
+        src = a.createBufferSource(); src.buffer = buf;
+      } else {
+        src = a.createOscillator(); src.type = l.wave;
+        src.frequency.setValueAtTime(l.freq * p, s);
+        if (l.to) src.frequency.exponentialRampToValueAtTime(l.to * p, s + d);
+      }
+      g.gain.setValueAtTime(0.0001, s);
+      g.gain.exponentialRampToValueAtTime(Math.max(0.0002, (l.vol == null ? 0.1 : l.vol) * v), s + 0.005);
+      g.gain.exponentialRampToValueAtTime(0.0001, s + d);
+      out = src;
+      if (l.cutoff) { var f = a.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = l.cutoff; src.connect(f); out = f; }
+      out.connect(g); g.connect(a.destination);
+      src.start(s); src.stop(s + d + 0.02);
+    });
+  }
+  ```
+  - The AudioContext starts on the first sfx() call, so the first sound must come from a player's tap or key press (a title-screen "start" sound is fine; a sound at page load is not). Keep it quiet — this is an arcade full of games.
+  - A continuous hum or music bed may be its own Web Audio code; it is not an effect and does not go in SOUNDS. Every one-shot effect does.
+  - The shell previews entries itself. NEVER write preview, listing or postMessage code for sounds, and NEVER embed base64 data-URI audio or images — they bloat the file and come out corrupted.
 - INSPECTABLE (this is how your own playtests can see the game — get it right and you can look at your work instead of guessing):
   - SEED: read `?seed=` off the URL (`new URLSearchParams(location.search).get("seed")`) and, when present, use it to seed EVERY random choice the game makes — level layout, spawns, shuffles. Write a tiny seeded PRNG (e.g. mulberry32) and route all gameplay randomness through it instead of Math.random(). The same seed must produce the same game twice, exactly. With no seed, pick a random one so normal play still varies. Purely cosmetic jitter (particle sparkle) may stay on Math.random().
   - PROBE: declare a global function `window.__PROBE` that returns a small plain object describing the CURRENT state of play. Write it as `window.__PROBE = () => ({ ... })` at top level. It must be safe to call at any moment, must never throw, and must never change the game — it only reports.
@@ -455,7 +538,7 @@ Game requirements (strict):
     - Keep it honest and cheap. It is read between frames, so it must not allocate heavily or do work the game wouldn't otherwise do.
     - MOVEMENT (whenever the player controls something that moves or turns — required then, omitted otherwise): `pos` — the controlled thing's position, `{ x, y }` in canvas pixels for a 2D game (screen space: x grows to the RIGHT, y grows DOWN) or `{ x, y, z }` in world units for 3D. If it TURNS (a car, a ship, anything with a facing), also `fwd` — the direction it faces, a unit vector in the SAME axes as pos, from the game's one forward helper. A 3D game also reports `right` — the world direction that is RIGHT ON SCREEN right now, i.e. the camera's local +X: `const r = new THREE.Vector3(1, 0, 0).applyQuaternion(camera.quaternion)` → `right: { x: r.x, y: r.y, z: r.z }`. If — and only if — the game draws a touch stick, `stick: { x, y, r }` — its centre and radius in CSS pixels (for a floating stick, the resting spot a thumb lands on); most games have none and omit it. The studio's `check` HOLDS D then A, the phone pass PUSHES the stick right then left, and both read these back: a player that goes LEFT is reported to you as inverted steering. Report them honestly — they are how your own playtests can prove the controls, not just the boot.
 
-RENDER — 2D or 3D: 2D canvas is the default — pick 3D (three.js) only when the idea genuinely gains from depth (driving, flying, first/third-person, spatial puzzles), and only if the brief doesn't say otherwise.
+RENDER — 2D or 3D: 3D (three.js) is the default — build the game as a three.js scene unless the player asked for 2D (a flat canvas game). An idea that is classically flat (a puzzle, a card game, a shooter) still gets depth: a lit board on a table, a camera that leans, real geometry.
 
 ORIENTATION — BOTH WAYS (this game's contract): players hold their phone whichever way they like, so EVERY screen — title, play, pause, game over — must lay out correctly in portrait AND in landscape, live: a mid-game rotation arrives as a resize, and the game reflows without losing state. Prefer centre-anchored, aspect-independent layouts (HUD pinned to corners and edges, playfield scaled to fit the short side) over fixed compositions, and keep touch controls reachable by thumbs in both shapes. NEVER draw a rotate prompt or refuse an orientation — supporting both is the contract.
 

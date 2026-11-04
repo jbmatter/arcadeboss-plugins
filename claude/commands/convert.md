@@ -148,6 +148,11 @@ cabinet, not your take on it.
      constants — don't invent new ones), `DEBUG` where states are slow to
      reach, `COVER` and `COVER_BRIEF` from the game's own look, the `?seed=`
      PRNG for gameplay randomness, and `window.__PROBE`.
+   - **Its sounds into `window.SOUNDS`**: every one-shot sound effect the
+     game plays becomes a named entry (plain data: `synth` layers, or
+     `{ file, vol }` for a sound file it brought), played through the ONE
+     `sfx()` helper exactly as the House rules give it, never its own
+     oscillator code. Keep each sound as it sounded. A music bed stays as is.
 
 7. **Verify, and prove it's still their game.** Iterate against
    `verify_game` (staged, per the skill) until `ok`, and fix its
