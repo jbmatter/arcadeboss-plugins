@@ -2,7 +2,7 @@
 
 Build games for your [Arcade Boss](https://arcadeboss.com) arcade from Claude Code or Codex, on your own subscription.
 
-**Current version: 0.1.44.** Start at **arcadeboss.com → Builds → 🔌 Connect**: it walks you through these steps.
+**Current version: 0.1.45.** Start at **arcadeboss.com → Builds → 🔌 Connect**: it walks you through these steps.
 
 ## Claude Code
 
