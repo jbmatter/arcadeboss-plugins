@@ -142,7 +142,12 @@ when in doubt, look, read, screenshot — but cut the reflexive waste
 **Multiplayer and persistence are DECLARED at `create_project`, never
 improvised.** Online play: pass `multiplayer` — `{ recipe: "turns" |
 "realtime" | "combat" | "coop" | "arena", min, max }` plus `optional`/`dropIn`
-flags where they fit (`arena` is the .io-style always-on room: no lobby,
+flags where they fit. **Seats (`max`):** 4–8 for `realtime`, `combat`
+or `coop` — 4 is the sweet spot and 8 the ceiling, because every seat's
+state goes to every other seat and a lobby's traffic grows with the square
+of its seats — and up to 16 only for `turns` or another slow game (a
+board, card or drawing game); a crowd all moving at once is an `arena`
+(16–24). (`arena` is the .io-style always-on room: no lobby,
 the arcade's own house hosts it, and the game is two halves of callbacks
 handed to ONE `party.arena({ … })` call — the shim runs the loops, the
 roster, the inputs and the per-peer views, interpolates everyone else and
@@ -157,7 +162,30 @@ exactly as every player will) — and saves or player-published levels: pass
 `storage` (`{ save: true }` and/or `{ publish: ["level"] }`). The
 contract the tool returns then carries the exact party-shim recipe or
 storage protocol to follow — the arcade shell runs the lobby and owns all
-persistence; the game only speaks the protocol. **Friends playing one
+persistence; the game only speaks the protocol. **WHERE the match's
+authority lives is the contract's to say, never habit** — its recipe has
+one of two shapes, and the arcade decides which a new game gets. When the
+recipe opens with a `<script data-host>` skeleton (on
+`/libs/party-7.js`), keep that shape: the authority — an arena's world
+and its whole `party.arena({ … })` call, or a lobby game's rules, clock
+and scores in ONE `party.host({ … })` call — goes in that ONE inline
+block right under the party tag, with nothing in it that touches the
+document (the arcade can host it on a server with no page) and, in a lobby
+game, nothing remembered outside the match state (`ctx.now`,
+`ctx.rand()` and deadlines in the state — never a timer,
+`Date.now()` or `Math.random()` in a host callback); every player's
+move is a `party.act`, the page never reads `party.isHost` or calls
+`party.setPartyState`, and the renderer, the input and everything else
+go in the script after the block. `verify_game` then answers a
+`HOST BLOCK:` or `LOBBY HOST:` finding when the block would not
+survive being hosted without a page — fix it, though the game still works
+(its rooms are just hosted by a player's tab) — and its `hostRuntime`
+says which. When the recipe shows NO such block, the match lives in page
+code exactly as that recipe says (`party.onStart` /
+`party.setPartyState` for a lobby game, one plain script for an arena).
+A REVISION keeps the shape and the party tag the game was built with,
+unless the player asks to change how its multiplayer itself works — the
+recipe `get_game_source` returns says when to move it. **Friends playing one
 match over hours or days** ("chess with my friends over a few days", "take
 my turn later", back and forth) is `turns` with `async: true`, never a
 live `turns` game: the arcade stores the match, tells each player it's
