@@ -208,15 +208,15 @@ playtesting of a multiplayer game covers everything except the match
 itself, per Playtesting below.
 
 **Player avatars are the PLAYER'S call — ask, never decide.** In a 3D game
-where somebody's body is on screen (third-person, or first-person
-multiplayer where players see each other), the arcade can show each player
-as their own avatar — the outfit and hat they earned — instead of the
-game's own characters. Ask it once in the interview, as its own question
+where the player has a body (third-person, or first-person, where they see
+their own arms and other players see their body), the arcade can show each
+player as their own avatar — the outfit and hat they earned — instead of
+the game's own characters. Ask it once in the interview, as its own question
 after your design question: "Should players be able to play as their own
 avatars?" — with a multiple-choice tool where the harness has one (Claude
 Code's `AskUserQuestion` — header "Avatars", options "Yes" / "No"),
-otherwise as that one line. Never for a 2D game or a
-first-person SOLO game (nobody's body is on screen); on an `arena` only
+otherwise as that one line. Never for a 2D game or one with no person on
+screen at all (the player is a car, a ship, a cursor); on an `arena` only
 when they ask for it or the concept leans on it. Before `create_project`,
 read the contract back in one line — "3D · landscape · players appear as
 their own avatar" — then pass `avatar: true` beside `render: "3d"` (the
@@ -229,10 +229,12 @@ whose contract carries the rules), then the same to `verify_game` and
 history stay. The avatar must then move exactly like the game's own hero.
 To SEE a real avatar in your own local playtest, never build a stand-in
 body: fetch the sample `https://arcadeboss.com/api/avatar-sample/lit` (or
-`/unlit`; your connected arcade's origin if it isn't arcadeboss.com) — a
+`/unlit`, and `/arms-lit` / `/arms-unlit` for a first-person game's
+arms; your connected arcade's origin if it isn't arcadeboss.com) — a
 real export, `{rig, headTop, height, radius, model}` — and post it into
 your page as the shell would: `{ type: "avatar", id: "me", name: "ACE",
-...sample }`. `verify_game` and `look_game` send the same body.
+...sample }` (first person: add `arms: armsSample.model, eye:
+armsSample.eye`). `verify_game` and `look_game` send the same body.
 
 **Levels are DECLARED too — and only where the arcade offers them.** When
 `create_project` has a `scene` field (it appears only in an arcade where
@@ -612,6 +614,7 @@ PLAYER AVATARS — only when this game's contract declares `avatar: true` (a 3D 
 - JOINT DIRECTIONS (rest = identity; each joint turns about its own parent-aligned axes; the body faces +z and its LEFT is +x): on a hanging limb (shoulder, elbow, hip, knee) +x swings it BACK (the knee's natural bend), −x swings it FORWARD (the elbow's natural bend, a step, a punch), +z swings it toward +x (OUT for a left limb, IN for a right one); on the torso and head +x pitches FORWARD (a lean, a nod), +y turns toward the body's left, +z tilts the top toward the body's right; on a foot +x is toe DOWN. So a crouch is the hips lowered, `hipL`/`hipR` −x (thighs forward), `kneeL`/`kneeR` +x (shins back), the feet turned by the difference so the soles stay flat, and the torso +x. A prop held in the fist points along the hand's +z.
 - THE JUMP is three clips and your game owns the arc: play `jump_up` once (`setLoop(THREE.LoopOnce, 1)`, `clampWhenFinished = true`) and launch the root on its LAST frame; loop `jump_air` while airborne; at contact play `jump_land` once (LoopOnce + clamp) with a ~0.03s fade, then fade back to walk / run / idle. A jump that fires on the press frame — and every RUNNING jump — skips jump_up and fades straight into jump_air over ~0.1s. Your own hero needs no jump clips: when `findByName` returns undefined the jump must still work on your own pose.
 - PROPS go on the joints — a sword on `body.getObjectByName("handR")`, a jetpack on "torso", a helmet on "head" — so they move with either body.
+- FIRST PERSON: the local player sees only their own ARMS, never their body. Ask WITH `arms: true` — `{ type: "avatars?", who: ["me"], look, arms: true }` — and the reply for "me" also carries `arms` (a model) and `eye` (the body's eye height). The arms model's root `avatarArms` is the CAMERA's frame — origin at the eye, looking down −z, +x to the screen's right — holding `torso` › `shoulderL`/`shoulderR` › `elbowL`/`elbowR` › `handL`/`handR`, with `gripL`/`gripR` on the hands. Start with YOUR OWN arms on those names in that frame, held up by your own code (at rest every joint is identity: arms hanging, out of view), and swap them for `await new THREE.ObjectLoader().parseAsync(d.arms)` scaled by `YOUR_EYE_HEIGHT / d.eye` when it arrives (no `arms` in the reply = keep your own). Play its clips on its own mixer — idle (both fists up, ready), walk and run (timeScale as for the body), punch_r / punch_l (LoopOnce + clamp, then back to idle/walk) — and add recoil, sway and bob on top by turning the shoulders/elbows AFTER `mixer.update(dt)`. A held item goes on `gripR`/`gripL` at ZERO rotation, modelled pointing down −z with +y up (a gun's barrel): it then points exactly where the camera looks in the idle pose and follows the hand everywhere. DRAW THE ARMS IN THEIR OWN PASS so they never sink into a wall: a second scene holding the arms (with its own lights for "lit") and a second camera with your camera's fov and aspect that never moves; `renderer.autoClear = false`, then each frame `renderer.clear(); renderer.render(scene, camera); renderer.clearDepth(); renderer.render(armsScene, armsCamera)`. In a multiplayer first-person game the OTHER players are full bodies from their own `model`, exactly as in third person; a SOLO first-person game needs no body of its own at all — your own arms are its hero.
 
 LEVELS — only when this game's contract declares `scene.levels` (the contract the tools return then carries this block in that game's own words — its word for a level, its modes — and that copy wins; never write level files for a game whose contract doesn't declare them): its levels are FILES the arcade keeps, versions and serves; players and the boss get new levels with no game build):
 - FILES: each level is `levels/<id>.json` (id: 1–32 of a-z 0-9 - _, the file's own name), beside `levels/manifest.json` (`{ "format", "noun": "level", "order": [ids], "default": id, "modes": [...] }`) and `levels/README.md`. Never fetched, never pasted into the code: the ARCADE inlines them into the page. A new file is an edit whose search is empty (or write_file); a turn that can answer with only one HTML document writes the code now and the files with its next edit. What every file shares (enemy stats, difficulty, a piece used in many) goes ONCE in `levels/shared.json` (same format, never a place): its `"recipes": { "<name>": {…} }` are pieces a line places with `{ "id", "use": "<name>" }`; read it as `LEVELHOST.shared`; its edit calls start's `shared(file)`. A place that isn't a level (a hub, a shop) is a file with `"place": true` (no records); a door is a line `{ "id", "kind": "exit", "to": "<file>", "at": "<id there>" }` calling `LEVELHOST.go(to, { at })` → `play(file, { go, from, at })`.
