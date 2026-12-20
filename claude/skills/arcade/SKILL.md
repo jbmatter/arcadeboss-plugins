@@ -134,12 +134,15 @@ of its seats — and up to 16 only for `turns` or another slow game (a
 board, card or drawing game); a crowd all moving at once is an `arena`
 (16–24). (`arena` is the .io-style always-on room: no lobby,
 the arcade's own house hosts it, and the game is two halves of callbacks
-handed to ONE `party.arena({ … })` call — the shim runs the loops, the
+handed to the shim in ONE call — `party.arena({ … })`, or the
+`bodies` section of ONE `party.host({ … })`, whichever the contract's
+recipe shows — the shim runs the loops, the
 roster, the inputs and the per-peer views, interpolates everyone else and
 predicts the player's own body through the game's ONE `move(body, input,
 dt)`, so movement is instant at any ping, and judges every shot through
 the game's ONE `hit(from, shot, world)` — run on the shooter's screen the
-instant `party.arena.fire` is called and again on the host with the same
+instant the page fires (`party.arena.fire` or `party.bodies.fire`, as
+the recipe names it) and again on the host with the same
 inputs, so a hit on screen is a hit, and picks things up through its ONE
 `touch(body, item)` the same way — a coin is gone the frame you reach it;
 on the bench you play it as a peer,
@@ -149,21 +152,33 @@ contract the tool returns then carries the exact party-shim recipe or
 storage protocol to follow — the arcade shell runs the lobby and owns all
 persistence; the game only speaks the protocol. **WHERE the match's
 authority lives is the contract's to say, never habit** — its recipe has
-one of two shapes, and the arcade decides which a new game gets. When the
-recipe opens with a `<script data-host>` skeleton (on
-`/libs/party-7.js`), keep that shape: the authority — an arena's world
-and its whole `party.arena({ … })` call, or a lobby game's rules, clock
-and scores in ONE `party.host({ … })` call — goes in that ONE inline
+one of three shapes, and the arcade decides which a new game gets. When the
+recipe opens with a `<script data-host>` skeleton, keep that shape and
+the party tag it names: the authority goes in that ONE inline
 block right under the party tag, with nothing in it that touches the
-document (the arcade can host it on a server with no page) and, in a lobby
-game, nothing remembered outside the match state (`ctx.now`,
-`ctx.rand()` and deadlines in the state — never a timer,
-`Date.now()` or `Math.random()` in a host callback); every player's
-move is a `party.act`, the page never reads `party.isHost` or calls
-`party.setPartyState`, and the renderer, the input and everything else
-go in the script after the block. `verify_game` then answers a
-`HOST BLOCK:` or `LOBBY HOST:` finding when the block would not
-survive being hosted without a page — fix it, though the game still works
+document (the arcade can host it on a server with no page) and nothing
+remembered outside what the recipe names as the host's memory
+(`ctx.now`, `ctx.rand()` and deadlines in the state — never a timer,
+`Date.now()` or `Math.random()` in a host callback). On
+`/libs/party-7.js` that block is an arena's world and its whole
+`party.arena({ … })` call, or a lobby game's rules, clock and scores in
+ONE `party.host({ … })` call, where every player's move is a
+`party.act`. On `/libs/party-8.js` it is ONE
+`party.host({ …, bodies: { … } })` call for a realtime, combat, co-op or
+arena game: the match state `s` holds what must survive a host change,
+and the `bodies` section holds every player's body and everything else
+that moves — the host moves players through the game's ONE `move`,
+judges hits through its ONE `hit`, and a lobby match ends through `ctx.end`; a
+page sends its player's input, draws the view the host sends it and asks
+for decisions with `party.act`; it never moves a player or decides a
+hit, a body is never stored in `s`, and `bodies.viewFor` /
+`bodies.lead` only read. In every host-block game the page never reads
+`party.isHost` or calls `party.setPartyState`, and the renderer, the
+input and everything else go in the script after the block.
+`verify_game` then answers a `HOST BLOCK:`, `LOBBY HOST:`,
+`HOST BODIES:` or `ARENA ROOM:` finding when the block would not
+survive being hosted without a page or breaks one of those rules — fix it,
+though the game still works
 (its rooms are just hosted by a player's tab) — and its `hostRuntime`
 says which. When the recipe shows NO such block, the match lives in page
 code exactly as that recipe says (`party.onStart` /
@@ -486,7 +501,7 @@ Game requirements (strict):
 - Render on a <canvas> that scales to fill the iframe viewport. SIZE IT FROM A ResizeObserver, never from a one-off read at startup: `const fit = () => { const w = innerWidth, h = innerHeight; if (!w || !h) return; renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); }; new ResizeObserver(fit).observe(document.documentElement); addEventListener("resize", fit);` ⚠️ NEVER pass a third argument to renderer.setSize — `setSize(w, h, false)` means "do not set the canvas CSS size", and a <canvas> is a REPLACED element, so `position:fixed; inset:0` will NOT stretch it: with no CSS size it falls back to its intrinsic size, which is the drawing buffer, i.e. w×devicePixelRatio. On a Retina screen (dpr 2) that makes the canvas TWICE the viewport and the player sees only its top-left quarter — the level shoved into a corner, the character never on screen, a stretched view where walking forward looks like drifting sideways. It looks perfect at dpr 1, so you will not catch it by looking. Never bake the aspect into the camera constructor (`new THREE.PerspectiveCamera(70, 1, ...)` then call fit()); at startup innerWidth/innerHeight may still be 0, and 0/0 is NaN.
 - MOVE BY TIME, NOT BY FRAME: every position, velocity, timer and animation advances by the frame delta (dt = seconds since the last frame), never by a fixed per-frame constant — `x += speed * dt`, never `x += 2`. Clamp dt to about 0.05 so a hitch, a slow phone, or a backgrounded tab can never teleport anything through a wall.
 - NO TILT OR SENSOR CONTROLS, EVER: deviceorientation, devicemotion and the accelerometer/gyroscope are BLOCKED by the arcade's sandbox on every surface the game runs — those events can never fire, so a tilt scheme is dead code plus a permissions-policy violation in the console, and no user-gesture or permission-request dance changes that. Steer with touch (drag, tap zones, an on-screen stick) and keys instead, and never register those listeners.
-- MOUSE LOOK is available for first-person and third-person games: call `canvas.requestPointerLock?.()` from a click handler (the optional-call `?.` is REQUIRED — the automated playtest environment has no pointer lock, and a plain call throws there and fails your build). Read look input from `e.movementX`/`e.movementY` in a mousemove listener, ONLY while `document.pointerLockElement` is set — never turn the camera from a free cursor. The browser grants the lock only inside a click or key press made IN THE GAME within the last few seconds; any other request is refused (a rejected promise and a "pointerlockerror"), and the online match start, a countdown ending, a timer, an auto-pick and a respawn are NOT gestures. So a refusal is never permanent: never keep a "lock failed / unavailable" flag from a rejection or a pointerlockerror, and request again on the next mousedown on the canvas while unlocked (that click only takes the lock — don't also fire with it). Listen to "pointerlockchange": when a lock you had drops (Escape releases the cursor), a solo run may pause into a "click to resume" state — an online match never pauses. Whenever play runs unlocked for any other reason, a refused request included, show a SMALL non-blocking "CLICK TO LOOK" hint (never a full-screen card) with WASD still working under it, gone once the lock lands. Clamp pitch to just under ±90°. On touch there is no pointer lock: drag on the right half of the screen to look while the left half runs the move stick — build both, they share one camera.
+- MOUSE LOOK is available for first-person and third-person games: call `canvas.requestPointerLock?.()` from a click handler (the optional-call `?.` is REQUIRED — the automated playtest environment has no pointer lock, and a plain call throws there and fails your build). Read look input from `e.movementX`/`e.movementY` in a mousemove listener, ONLY while `document.pointerLockElement` is set — never turn the camera from a free cursor. The browser grants the lock only inside a click or key press made IN THE GAME within the last few seconds; any other request is refused (a rejected promise and a "pointerlockerror"), and the online match start, a countdown ending, a timer, an auto-pick and a respawn are NOT gestures. So a refusal is never permanent: never keep a "lock failed / unavailable" flag from a rejection or a pointerlockerror, and request again on the next mousedown on the canvas while unlocked (that click only takes the lock — don't also fire with it). Listen to "pointerlockchange": when a lock you had drops (Escape releases the cursor), a solo run may pause into a "click to resume" state — an online match never pauses. Whenever play runs unlocked for any other reason, a refused request included, show a SMALL non-blocking "CLICK TO LOOK" hint (never a full-screen card) with WASD still working under it, gone once the lock lands. Each mouse button is its own pointerdown and pointerup, even one pressed while another is held (fire while the right button holds a zoom): the arcade sends those, so read buttons there and never also from a pointermove's e.button. Clamp pitch to just under ±90°. On touch there is no pointer lock: drag on the right half of the screen to look while the left half runs the move stick — build both, they share one camera.
 - KEEP THE HORIZON LEVEL (3D first/third-person): drive the camera from explicit angles, not `lookAt` — set `camera.rotation.order = "YXZ"` once at setup, then every frame assign yaw to `camera.rotation.y`, pitch to `camera.rotation.x`, AND `camera.rotation.z = 0`. Zeroing roll is not optional. Any `camera.lookAt(...)` you use elsewhere — an orbiting title screen, a results-screen flyaround, a vehicle chase cam — leaves a residual z rotation on that same camera, and the moment you switch back to first-person without clearing it the entire world stays tilted for the rest of the match.
 - ONE ORIENTATION CONVENTION (3D — this is the single most common defect in games from this studio: the player presses A and the car turns RIGHT). It happens when a game hand-rolls a +Z-forward trig convention for its physics while three.js rotates meshes from its own -Z forward, so heading and picture disagree by a sign. You cannot see your own screen, so you cannot catch this by looking — you avoid it by deriving EVERYTHING from one convention and never re-deriving trig ad hoc:
   - Forward is -Z, matching three.js: `forward = (-sin(yaw), 0, -cos(yaw))`. Right is `(cos(yaw), 0, -sin(yaw))`. Orient the mesh with `mesh.rotation.y = yaw` and nothing else.
@@ -649,7 +664,7 @@ PLAYER AVATARS — only when this game's contract declares `avatar: true` (a 3D 
 - FIRST PERSON: the local player sees only their own ARMS — NEVER their own body, not even "look down and see your legs". The camera sits where the avatar's head is: hide the head and you stare into the hollow neck of the shirt from a hand's width away, and this cartoon body (big head, short legs, feet under the chest) cannot be slid out of the view and still be seen when you look down. So in first person never draw the local player's own `model` at all, and never build arms from a second copy of the body (no IK on a full body) — the `arms` reply IS your viewmodel. Ask WITH `arms: true` — `{ type: "avatars?", who: ["me"], look, arms: true }` — and the reply for "me" also carries `arms` (a model) and `eye` (the body's eye height). The arms model's root `avatarArms` is the CAMERA's frame — origin at the eye, looking down −z, +x to the screen's right — holding `torso` › `shoulderL`/`shoulderR` › `elbowL`/`elbowR` › `handL`/`handR`, with `gripL`/`gripR` on the hands. Start with YOUR OWN arms on those names in that frame, held up by your own code (at rest every joint is identity: arms hanging, out of view), and swap them for `await new THREE.ObjectLoader().parseAsync(d.arms)` scaled by `YOUR_EYE_HEIGHT / d.eye` when it arrives (no `arms` in the reply = keep your own). Play its clips on its own mixer — idle (both fists up, ready), walk and run (timeScale as for the body), punch_r / punch_l (LoopOnce + clamp, then back to idle/walk) — and add recoil, sway and bob on top by turning the shoulders/elbows AFTER `mixer.update(dt)`. A held item goes on `gripR`/`gripL` at ZERO rotation, modelled pointing down −z with +y up (a gun's barrel): it then points exactly where the camera looks in the idle pose and follows the hand everywhere. DRAW THE ARMS IN THEIR OWN PASS so they never sink into a wall: a second scene holding the arms (with its own lights for "lit") and a second camera with your camera's fov and aspect that never moves; `renderer.autoClear = false`, then each frame `renderer.clear(); renderer.render(scene, camera); renderer.clearDepth(); renderer.render(armsScene, armsCamera)`. In a multiplayer first-person game the OTHER players are full bodies from their own `model`, exactly as in third person; a SOLO first-person game needs no body of its own at all — your own arms are its hero.
 
 IK KIT — only when this game's contract declares `ik: true` (a 3D game whose people are humanoid bodies that walk, climb or hold a gun): the arcade vendors an animation and IK library so your characters hold a gun with a straight wrist, walk without their feet sliding and climb stairs. You never write a walk cycle, a foot planter, an arm IK or an aim pose of your own:
-- LOAD <script src="/libs/ikkit-2.js"></script> as its own classic script tag, after the three.js tag — one more allowed script on top of the exceptions above; a game with melee (punches, a knife, a bat) ALSO loads <script src="/libs/ikkit-2-melee.js"></script> after it. It defines the global `IKKIT`. Never copy it, fetch it or shadow the global. A game on an older `/libs/ikkit-N.js` moves its tag to this one.
+- LOAD <script src="/libs/ikkit-3.js"></script> as its own classic script tag, after the three.js tag — one more allowed script on top of the exceptions above; a game with melee (punches, a knife, a bat) ALSO loads <script src="/libs/ikkit-3-melee.js"></script> after it. It defines the global `IKKIT`. Never copy it, fetch it or shadow the global. A game on an older `/libs/ikkit-N.js` moves its tag to this one.
 - EVERY CHARACTER IS ON THE rig-1 JOINT NAMES: a root (on y = 0, facing +z; the body's LEFT is +x) holding `hips`; under hips `torso`, `hipL`/`hipR`; under torso `head`, `shoulderL`/`shoulderR`; shoulder › `elbowL`/`elbowR` › `handL`/`handR`; hip › `kneeL`/`kneeR` › `footL`/`footR`. Only the NAMES matter, and every joint at rest is identity: standing, arms hanging straight down.
 - ONE CALL MAKES A CHARACTER, ONCE, BEFORE ANYTHING ANIMATES IT: `const hero = IKKIT.character(root, { pack: IKKIT.packs.core, ground })` (`pack: [IKKIT.packs.core, IKKIT.packs.melee]` with melee). `ground(x, z, nearY)` returns the height of the walkable surface under (x, z) nearest nearY, or null — write it from your own level data (a heightfield, your stair steps), or `IKKIT.raycastGround(THREE, walkableMeshes)` builds one from meshes (slower: one ray a sample). Leave it out on a flat floor at the root's height. Pass `camera` so far-away characters skip the feet and cost less.
 - WITH PLAYER AVATARS the kit REPLACES that paragraph's animation and props rules: no mixer, stock clip or joint code on a body the kit drives, and never a gun on a hand joint. When an avatar replaces a body, make a NEW `IKKIT.character` on the new body and equip its gun again with the same points; asking, swapping in place and scaling by the head are unchanged.
