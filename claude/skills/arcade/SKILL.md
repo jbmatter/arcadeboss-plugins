@@ -264,6 +264,35 @@ it). It is your call, not an interview question, and the player never hears
 the word. The contract that comes back carries the IK KIT rules — the same
 text as the house rule below — and every later version of the game keeps it.
 
+**Real shared physics is the sim kit — where the arcade offers it.** When
+`create_project`'s `multiplayer` field has a `sim` flag (it appears only
+in an arcade where the kit is switched on — without it, take the party recipe
+as usual and never write `party.sim`), pass `sim: true` beside
+`recipe: "realtime"`, `"combat"` or `"coop"` and `render: "3d"` for a
+NEW online game that is ABOUT bodies really colliding, the same for everyone:
+cars ramming a ball and each other (car soccer, a demolition derby), players
+shoving or knocking each other off a platform, a ball or puck everyone fights
+over, walls and towers of bricks everyone knocks down. Not for a game whose
+players only see each other move, race side by side or shoot (the party
+recipes do that), never in 2D, never for `turns` or an `arena`, 8 seats at
+most, and without `bodies`, `optional` or `dropIn` — nobody joins a match
+in progress. It is your call, not an interview question, and the player never
+hears the word. The contract that comes back then carries the SIM KIT's rules
+INSTEAD of a party recipe — `/libs/party-9.js` and ONE `party.sim({ … })`
+call in the page's one `<script data-host>` block, with a worked example —
+and for that game it replaces everything above about hosts: there is no host,
+no `party.host`, `party.act` or `party.setMyState`; every player's page
+runs the same world and the arcade only puts their inputs in order. So the
+rules in that block must be DETERMINISTIC, exactly as the contract spells out.
+`verify_game` and `publish_game` answer a `SIM RULES:` finding for each
+line that breaks that, and `publish_game`'s `sim` field says whether the
+version is refereed: `online: true` means its lobbies play online;
+`online: false` means the draft landed but every player in its lobby plays
+ALONE — fix what it names and publish again before telling the player it
+plays online. A game keeps the kit for life, and a revision cannot add it to
+a game built without it (the arcade ignores the flag there): that is a new
+project, and only if the player asks for it.
+
 **A game with more than one place to start DECLARES its levels — where the
 arcade offers it.** When `create_project` has a `declared` field (it
 appears only in an arcade where this is switched on — without it, build the
@@ -397,7 +426,12 @@ substitutes for the other:
   opens a stored match — its tabs are one account, and a match seats
   accounts. `verify_game`'s fake match is the check before publishing;
   to play it for real, the player ships it and opens it from two
-  signed-in accounts (Play a friend, or the match link).
+  signed-in accounts (Play a friend, or the match link). ⚠️ **A sim-kit
+  game** (`multiplayer.sim`): the STAGED bench is never refereed — on
+  `stagedBenchUrl` each tab plays its own match alone, which tests the
+  rules, the bots and the feel but not the net. Two tabs join ONE match
+  only on the `benchUrl` of a PUBLISHED draft whose `publish_game`
+  answered `sim.online: true`.
 
 Then `verify_game`, after every draft. Local play can NEVER catch what the
 real environment imposes: the cabinet sandbox (where storage APIs throw for
