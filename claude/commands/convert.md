@@ -92,8 +92,9 @@ cabinet, not your take on it.
    - **Art, sound, models and fonts the game ships as files** (PNG/JPG/WebP,
      MP3/OGG/WAV, `.glb`, `.woff2`): stage each one AS IT IS, with the same
      curl, under its real extension, and load it by relative path — never
-     paste or retype a binary file, and never a data-URI. Limits: 5 MB a
-     file, 20 MB a game, 100 MB of asset files across the arcade, so
+     paste or retype a binary file, and never a data-URI. Limits: 15 MB a
+     file, 50 MB a game, 500 MB of asset files across the arcade. A game
+     over 20 MB opens slowly on a phone, so
      re-encode anything bigger (WebP for images, OGG for sound) with a tool,
      never by hand. A `.glb` loads through
      `<script src="/libs/gltf-loader-0.185.1.js"></script>` placed right
