@@ -624,6 +624,15 @@ desk), `"cubicle"` (one look for all four), `"screen"`, `"plan"`, `"rug"`. Then
 as for an item: `publish_item` puts it on at once. `change_arcade` goes back to
 ours: `around` with a sky's name, `studio` with `id: null`.
 
+**What lies all around, and the land's own shape and edge** ("I want to be on an
+island", "a volcano round it", "it looks like a platform"): `get_item_guide`
+with `for: "around"`. Nine places come ready and free (`around` with
+`place`), and you are not held to them: one module makes any place at all, its
+ground, its shore and its water included. When they like where they are and
+only the edge is wrong, `keeps` leaves the scenery and you make the edge.
+`check_item` shows it on the smallest and the largest land, by day and at
+night; `publish_item` puts it up at once.
+
 **A whole place** ("a colony on Mars", "turn it into a pirate cove"). Do all of
 it, from one sentence:
 
@@ -648,6 +657,8 @@ it, from one sentence:
 4. Tell the player the plan in a few lines and start. Ask first only if things
    they placed would have to go into storage, or if coins would be spent.
 5. Set the land at once: `change_arcade` with `around`, so they see it begin.
+   If none of the nine places is the one they described, make it (`for: "around"`)
+   right after the arcade itself: it is what they see behind everything.
 6. The arcade itself, with `get_item_guide` `for: "arcade"`. Then
    `get_item_guide` once more, with a draft for each item, and item by item: write,
    upload, check, look, fix, publish at its spot. With subagents, give each one
