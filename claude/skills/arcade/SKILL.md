@@ -1,6 +1,6 @@
 ---
 name: arcade
-description: Build or revise an arcade game for the user's Arcade Boss arcade — a single self-contained HTML file that runs in the arcade's sandboxed cabinet iframe. Use whenever the user wants to make a game, fix a game, or iterate on a game for their arcade.
+description: Build or revise an arcade game for the user's Arcade Boss arcade — a single self-contained HTML file that runs in the arcade's sandboxed cabinet iframe. Use whenever the user wants to make a game, fix a game, or iterate on a game for their arcade. Also makes characters: use it when the user wants an avatar to wear in the arcade, or a new look for their dev. Also changes the arcade itself: use it when the user wants to rearrange, restyle or decorate their arcade, wants the arcade building itself to be something else (a giant guitar, a spaceship), wants a 3D item, prop or building for it, or describes a whole place they want it to be.
 ---
 
 # Building a game for the arcade
@@ -514,6 +514,107 @@ drift from Night Courier", "use the coin sound from this one" with a link):
 5. **No code where a player reads.** The changelog, the game's own text and
    what you tell the player say "the drift physics from Night Courier" —
    never `TUNING.grip`, a file name or a function name.
+
+## Making a character
+
+A character is not a game: none of the game rules below or above apply to it.
+Use these three tools, where the server offers them. It costs the player no
+energy.
+
+1. `get_character_guide` first, every time: it returns the kit a character is
+   written with, a finished example, the player's characters, the limits, and a
+   draft id with a staging url. To change one of theirs, pass its
+   `characterId` and start from the module that comes back.
+2. Write ONE module, `character.js`. The player's idea and the style they
+   name lead; the example shows the calls, it isn't a look to copy.
+3. Upload it with the `upload` line from the guide (no shell? pass it as
+   `source`), then `check_character` with the draft. It returns a picture of
+   eight poses, or what to fix. LOOK at the picture: is it who the player asked
+   for, does anything float, sink or pass through in a pose? Fix, upload, check
+   again. Checks are limited per hour, so fix everything you see each time.
+4. Show the player what it looks like in words and ask before sending.
+   `publish_character` once, with a name and one sentence about it; add
+   `characterId` to send a new version of one they have.
+5. It lands in their characters and nobody wears it yet: tell them to open the
+   Closet in the game. (A new version of the one they are wearing shows at
+   once: say so before you send it.)
+
+## Changing and building the arcade itself
+
+The arcade is a piece of land the player owns, with a building on it. Where the
+server offers `look_arcade` and `change_arcade`, you can see it, rearrange it
+and fill it with 3D items you write. None of the game rules in this skill apply
+to an item. Items and changes cost the player nothing. (The tools aren't there?
+This player's arcade isn't on a plot yet: say so, and offer a game instead.)
+
+**The arcade itself comes first.** The building the player starts with is a
+plain box, and it can be ANYTHING: a guitar, a pineapple, a crashed starship.
+One module is the whole building, inside and out: the hall with the machines
+and the studio behind it. So when somebody names a place, a vibe or a look
+("a music arcade", "I don't want this stock arcade"), the building itself is the
+first and most important thing you make. Never leave the stock box standing
+with props around it, and never build a second building beside it for the look.
+`get_item_guide` with `for: "arcade"` gives the kit, the numbers of this
+player's rooms and an example; `check_item` shows it from outside and opened
+up; `publish_item` puts it on at once. `change_arcade` takes it off
+(`shell` with `id: null`) or puts another made one on. How big its two
+rooms are is part of the design: when the player says small, medium or large,
+pass it as `size`, and keep the outside in step with it; otherwise the guide
+says what you can choose and how to write it, and the walls change together with the look. For other rooms later,
+try `grow`; where that can't be done, its answer says what to change in the
+module. Its silhouette alone has to say what it is, from across the land.
+
+**No building at all** is a real choice too, for a festival, a beach, a market:
+`change_arcade` with `building` and `away: true`. The machines and the
+studio stand in the open, and `away: false` brings the building back.
+
+**One change** ("move the couch to the door", "make it snow"): `look_arcade`
+with `picture: false` for the ids, then `change_arcade`.
+
+**One item** ("a neon taco sign"): `get_item_guide`, write one module in its
+kit, upload it, `check_item`, LOOK at the picture, fix, check again, then
+`publish_item` with where it goes.
+
+**A whole place** ("a colony on Mars", "turn it into a pirate cove"). Do all of
+it, from one sentence:
+
+1. `look_arcade` with the picture. Note the land's edges, `keepClear`, the
+   building's doors, what stands, and how much still fits.
+2. Decide the style in one paragraph: shapes, 4 or 5 colours, materials, how
+   worn, what the light is. Every item follows it, so the set belongs together.
+3. Decide what the arcade itself becomes (or that there is none), and make it
+   first: it is the largest thing there and everything else is set round it.
+   Then plan the land as a place, not a row of props: 2 to 6 buildings or large
+   pieces as the other anchors, then mid-sized things that say what happens there,
+   then small ones in groups. Leave paths at least 2 m wide from where visitors
+   arrive to every door and every machine. Write down x, z and turn for each.
+   Divide what still fits between them first, the anchors getting most: a
+   place that is full after three things has no fourth.
+   The player's own building may move too (`move` with its id): set to one side
+   it leaves one wide strip in place of two narrow ones. Everything stands on the
+   ground, never on a roof or on another thing. x and z are the middle of an
+   item's whole box, so a lamp with an arm to one side has its post off that
+   point. A path is an item with `solid: []`: it may lie before a door.
+   `ground` colours what is round the land, not the land.
+4. Tell the player the plan in a few lines and start. Ask first only if things
+   they placed would have to go into storage, or if coins would be spent.
+5. Set the land at once: `change_arcade` with `around`, so they see it begin.
+6. The arcade itself, with `get_item_guide` `for: "arcade"`. Then
+   `get_item_guide` once more, with a draft for each item, and item by item: write,
+   upload, check, look, fix, publish at its spot. With subagents, give each one
+   an item or two, the style paragraph, the guide's text and its draft.
+   A thing that repeats (a lamp, a crate, a fence post) is made once and stood
+   again with `copy`, turned a little each time.
+7. `look_arcade` with the picture again, then with `from` and `to` from where
+   visitors arrive, down each street, and inside each building: that is how
+   people see it. Is it the place they asked for? Fix what crowds, faces the
+   wrong way or doesn't match, then say what you made and give them the visit
+   link.
+
+Rules that hold throughout: the player's things are theirs, so move or store
+only what the request needs, and say what you moved. Never spend coins (`buy`)
+without telling them the price and getting a yes. Furniture is sold in the
+game's shop and games are launched in the game: point there, or make your own.
 
 ## House rules
 
