@@ -604,12 +604,25 @@ module. Its silhouette alone has to say what it is, from across the land.
 `change_arcade` with `building` and `away: true`. The machines and the
 studio stand in the open, and `away: false` brings the building back.
 
+**A layout** is a whole arrangement the player keeps: the building, where
+everything stands, the surroundings. They have several and swap between them
+(`layouts` in `look_arcade`), and the one that is up is always kept as it is.
+So when they want a whole new place and the one they have is worth keeping, start
+a new one first: `change_arcade` with `{ do: "layout", act: "new", text: its
+name }`. `switch` puts another up. Never `delete` one they didn't ask you to.
+
 **One change** ("move the couch to the door", "make it snow"): `look_arcade`
 with `picture: false` for the ids, then `change_arcade`.
 
 **One item** ("a neon taco sign"): `get_item_guide`, write one module in its
 kit, upload it, `check_item`, LOOK at the picture, fix, check again, then
 `publish_item` with where it goes.
+
+**The sky, or a piece of the studio** ("two moons", "cubicles like tree
+stumps"): `get_item_guide` with `for: "sky"`, or `"boss"` (the developer's
+desk), `"cubicle"` (one look for all four), `"screen"`, `"plan"`, `"rug"`. Then
+as for an item: `publish_item` puts it on at once. `change_arcade` goes back to
+ours: `around` with a sky's name, `studio` with `id: null`.
 
 **A whole place** ("a colony on Mars", "turn it into a pirate cove"). Do all of
 it, from one sentence:
