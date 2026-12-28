@@ -23,8 +23,10 @@ The loop:
    question). Don't interrogate; one round, two at most, then build.
    (`create_project` refuses a thin brief anyway — write one that says
    what the player does.)
-2. **New game**: `create_project` with the title and brief — it returns the
-   gameId and the authoritative house contract. **Revision**: `list_games`
+2. **New game**: `create_project` with the title and brief, every
+   declaration below already decided (the brief says who is on screen and
+   what they do: the arcade decides the IK kit from it) — it returns the gameId and the authoritative
+   house contract. **Revision**: `list_games`
    to find it, then `get_game_source` — it returns the files, the game's
    own contract, and a `baseVersion` you MUST pass back when publishing.
 3. **Write the whole game as ONE self-contained index.html** following every
@@ -252,17 +254,40 @@ your page as the shell would: `{ type: "avatar", id: "me", name: "ACE",
 ...sample }` (first person: add `arms: armsSample.model, eye:
 armsSample.eye`). `verify_game` and `look_game` send the same body.
 
-**People who walk, climb or hold a gun get the IK kit — where the arcade
-offers it.** When `create_project` has an `ik` field (it appears only in
-an arcade where the kit is switched on — without it, animate your characters
-as usual), pass `ik: true` beside `render: "3d"` for a game whose people
-are humanoid bodies that walk, run, climb stairs or hold a gun — a shooter, a
-third-person adventure, a brawler — so they hold a gun with a straight wrist
-and walk without their feet sliding, on clips made for them. Not for a game
-whose people never walk or hold anything, and never in 2D (the arcade refuses
-it). It is your call, not an interview question, and the player never hears
-the word. The contract that comes back carries the IK KIT rules — the same
-text as the house rule below — and every later version of the game keeps it.
+**People who walk, climb or hold a gun get the IK kit, and the arcade
+decides it from your brief — where the arcade offers it.** When
+`create_project` has an `ik` field (it appears only in an arcade where
+the kit is switched on — without it, animate your characters as usual),
+LEAVE `ik` OUT and write the title and brief so they SAY who is on screen
+and what they do: "soldiers on foot with rifles", "first-person with a
+shotgun in hand, teammates seen as bodies", "you drive a kart". The arcade
+reads those words. A humanoid body the player watches walk, run, crouch,
+climb or hold a weapon — a third-person hero, enemies, other players,
+teammates seen as bodies — or a first-person game with a gun or a melee
+weapon in hand (the arms on the gun are the kit's) puts the game ON the kit:
+a shooter in either view, a third-person adventure, a brawler, so its people
+hold a gun with a straight wrist and walk without their feet sliding, on
+clips made for them. Vehicles, animals and creatures, robots without arms
+and legs, abstract shapes, board and card games leave it OFF. READ
+`ikKit` in the result before you write a line: it says ON or OFF and the
+brief's own words that decided it. Two cases are yours to answer. When the
+brief settles neither, the arcade refuses the project and asks: answer
+`ik: true` or `ik: false` by that same test. When you can see the words
+will mislead (the "guns" are turrets on a tank, the "soldiers" are cardboard
+targets), pass your own answer in the FIRST call with `ikWhy`, one
+sentence on who is on screen — a game on the kit keeps it, so a wrong ON
+means a new project. It is never an interview question, and the player never
+hears the word. On the kit, the contract that comes back carries the
+IK KIT rules — the same text as the house rule below — and every later
+version of the game keeps it: never hand-write arm IK, a walk cycle or a gun
+hold in a kit game, and give that block to any subagent or helper that
+builds its characters, arms or guns. **A game that missed the kit takes it
+on a revision, never a new project**: pass `ik: true` to
+`get_game_source` (the contract it returns carries the rules), rebuild its
+people on the kit, then pass the same to `verify_game` and
+`publish_game`. `verify_game` says when: a finding that starts
+`IK KIT:` means the code poses a body by hand in a game that is not on the
+kit, or that a kit game's page never loads or calls it.
 
 **Real shared physics is the sim kit — where the arcade offers it.** When
 `create_project`'s `multiplayer` field has a `sim` flag (it appears only
@@ -567,6 +592,18 @@ module. Its silhouette alone has to say what it is, from across the land.
 **No building at all** is a real choice too, for a festival, a beach, a market:
 `change_arcade` with `building` and `away: true`. The machines and the
 studio stand in the open, and `away: false` brings the building back.
+
+**The studio can be a building of its own.** It is joined to the back of the
+arcade until somebody wants it elsewhere: `change_arcade` with `separate`
+puts it in its own building (`attach` joins the two again), and each then
+moves, grows and is styled by its own id. A look can be for one of them:
+`get_item_guide` with `for: "arcade"` and `building: "studio"` or
+`"arcade"`, and the same `building` for `check_item` and `publish_item`.
+And ANY building people walk into can BE the studio ("put my studio in a
+treehouse by the water"): make it as an item with `meta.building`, big enough
+inside (`studio.toBeInAMadeBuilding` in `look_arcade` says how big),
+publish it where they want it, then `change_arcade` with `studioIn` and its
+id. The desks, the screens and the crew move in, and visitors can't enter.
 
 **A layout** is a whole arrangement the player keeps: the building, where
 everything stands, the surroundings. They have several and swap between them
