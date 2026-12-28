@@ -609,7 +609,9 @@ everything stands, the surroundings. They have several and swap between them
 (`layouts` in `look_arcade`), and the one that is up is always kept as it is.
 So when they want a whole new place and the one they have is worth keeping, start
 a new one first: `change_arcade` with `{ do: "layout", act: "new", text: its
-name }`. `switch` puts another up. Never `delete` one they didn't ask you to.
+name, place: "blank" }`. `blank` is nothing at all round the land, white by day
+and near black by night (`sky`), to make everything yourself; without `place` it
+stands in our city. `switch` puts another up. Never `delete` one they didn't ask you to.
 
 **One change** ("move the couch to the door", "make it snow"): `look_arcade`
 with `picture: false` for the ids, then `change_arcade`.
@@ -626,8 +628,8 @@ ours: `around` with a sky's name, `studio` with `id: null`.
 
 **What lies all around, and the land's own shape and edge** ("I want to be on an
 island", "a volcano round it", "it looks like a platform"): `get_item_guide`
-with `for: "around"`. Nine places come ready and free (`around` with
-`place`), and you are not held to them: one module makes any place at all, its
+with `for: "around"`. Ten places come ready and free (`around` with
+`place`; `blank` is an empty one), and you are not held to them: one module makes any place at all, its
 ground, its shore and its water included. When they like where they are and
 only the edge is wrong, `keeps` leaves the scenery and you make the edge.
 `check_item` shows it on the smallest and the largest land, by day and at
@@ -657,7 +659,7 @@ it, from one sentence:
 4. Tell the player the plan in a few lines and start. Ask first only if things
    they placed would have to go into storage, or if coins would be spent.
 5. Set the land at once: `change_arcade` with `around`, so they see it begin.
-   If none of the nine places is the one they described, make it (`for: "around"`)
+   If none of the ten places is the one they described, make it (`for: "around"`)
    right after the arcade itself: it is what they see behind everything.
 6. The arcade itself, with `get_item_guide` `for: "arcade"`. Then
    `get_item_guide` once more, with a draft for each item, and item by item: write,
