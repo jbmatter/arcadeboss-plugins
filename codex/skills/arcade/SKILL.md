@@ -600,6 +600,19 @@ energy.
    Closet in the game. (A new version of the one they are wearing shows at
    once: say so before you send it.)
 
+**Two kinds**, when `get_character_guide` takes a `kind` (when it doesn't,
+skip this). `kind: "detailed"`: any art style, real textures, one smooth skin
+and its own proportions, worn as it comes. `kind: "simple"`: plain coloured
+shapes the player can recolour and dress in clothes they own. Make a
+detailed one unless they ask for the other. For a detailed one:
+
+- You have a tool that makes a .glb or .vrm of a person? Upload that
+  file to the staging url as it is, with the `upload.file` line, and check it.
+  There is no code to write.
+- Otherwise write the module with the kit that guide returns. The two kits
+  share nothing: never mix their calls.
+- The answer says what was changed to make it fit. Tell the player.
+
 ## Changing and building the arcade itself
 
 The arcade is a piece of land the player owns, with a building on it. Where the
