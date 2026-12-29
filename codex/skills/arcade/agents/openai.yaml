@@ -10,6 +10,11 @@ interface:
 dependencies:
   tools:
     - type: "mcp"
+      value: "get_guide"
+      description: "How to do each job, always up to date: read before starting"
+      transport: "streamable_http"
+      url: "https://arcadeboss.com/mcp"
+    - type: "mcp"
       value: "get_arcade"
       description: "Your arcade — name, visit link, counts; provisions one on first touch"
       transport: "streamable_http"

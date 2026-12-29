@@ -2,7 +2,7 @@
   "name": "arcade",
   "displayName": "Arcade Boss",
   "description": "Build and revise real arcade games for your Arcade Boss arcade from your own Claude Code session — verified in a real browser, published to your workbench, shipped in the arcade. Make characters and 3D items, and rearrange the arcade itself.",
-  "version": "0.1.70",
+  "version": "0.1.73",
   "author": {
     "name": "Arcade Boss", "url": "https://arcadeboss.com"
   }
