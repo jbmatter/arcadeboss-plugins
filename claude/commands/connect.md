@@ -42,4 +42,4 @@ Arguments the user may have passed: $ARGUMENTS (an older Connect sheet copied
    the new server.
 
 Signed-in apps and keys are listed under 🔌 Connect → **Connected** in the
-arcade, each with Revoke; 👤 Profile → Sign out everywhere ends them all.
+arcade, each with Revoke; ⚙ Settings → Account → Sign out everywhere ends them all.

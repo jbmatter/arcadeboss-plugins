@@ -58,6 +58,6 @@ Codex reads it. For a local development server, use that stack's origin +
 Call the arcade's `get_arcade` tool and report the arcade's name and visit
 link. A sign-in error means the sign-in didn't finish (run the host's step
 again) or was revoked — signed-in apps and keys are listed under 🔌 Connect →
-**Connected** in the arcade, each with Revoke, and 👤 Profile → Sign out
+**Connected** in the arcade, each with Revoke, and ⚙ Settings → Account → Sign out
 everywhere ends them all. An unreachable server means the URL — say which,
 from the error text.
