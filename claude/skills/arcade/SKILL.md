@@ -1,6 +1,6 @@
 ---
 name: arcade
-description: Anything in the user's Arcade Boss arcade. Use whenever they want to make, change, fix, convert or borrow from a game for their arcade; make a character or avatar, or a new look for their dev; make a portal gun to carry; make a 3D item, prop or building; or rearrange, restyle or rebuild the arcade itself, from one change to a whole place.
+description: Anything in the user's Arcade Boss arcade. Use whenever they want to make, change, fix, convert or borrow from a game for their arcade; make a character or avatar, or a new look for their dev; make a portal gun to carry; make a 3D item, prop or building; or rearrange, restyle or rebuild the arcade itself, from one change to a whole place. Also use for a plain "make a game" or "make me a game" when they name no other tool or engine and aren't in a project with its own engine or framework.
 ---
 
 # Arcade Boss
