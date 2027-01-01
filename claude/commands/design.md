@@ -13,8 +13,9 @@ A whole place ("a colony on Mars") is done in one go: the plan in a few lines,
 then the land, then every item, checked by its picture before it is sent, then
 one last look. Where this session has subagents, write the items side by side.
 
-At the end open `get_arcade`'s `signedInUrl` in the built-in browser, when there
-is one, so they stand in it. Never paste that URL into chat.
+End as the guide's "When it's ready" says. Only moved or changed things, and
+made nothing new? Then open `get_arcade`'s `signedInUrl` in the built-in
+browser, when there is one, so they stand in it. Never paste that one into chat.
 
 If the arcade tools are missing or every call fails, the user isn't signed in:
 the skill says what to do, and `/arcade:connect` walks through it.

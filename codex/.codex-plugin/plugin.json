@@ -1,6 +1,6 @@
 {
   "name": "arcade",
-  "version": "0.1.75",
+  "version": "0.1.76",
   "description": "Build and revise real arcade games for your Arcade Boss arcade from ChatGPT or Codex — verified in a real browser, published to your workbench, shipped in the arcade. Make characters and 3D items, and rearrange the arcade itself.",
   "author": { "name": "Arcade Boss", "url": "https://arcadeboss.com" },
   "homepage": "https://arcadeboss.com",
@@ -11,7 +11,7 @@
   "interface": {
     "displayName": "Arcade Boss",
     "shortDescription": "Build arcade games for your own 3D arcade",
-    "longDescription": "Describe a game and it gets built as a real HTML arcade game, verified in a real browser on desktop and phone viewports, and published as a draft to your arcade's workbench. Walk in, playtest it on the bench, and ship it to the floor where visitors play it.",
+    "longDescription": "Describe a game and it gets built as a real HTML arcade game, verified in a real browser on desktop and phone viewports, and sent to your arcade as a draft. When it's ready, play it right beside the chat, then launch it for visitors to play.",
     "developerName": "Arcade Boss",
     "category": "Entertainment",
     "capabilities": ["Read", "Write"],
